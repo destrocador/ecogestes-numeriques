@@ -1,0 +1,130 @@
+{
+  "sourceName": "4eme2-EcoGestes Numériques (démo intégrée)",
+  "sheetsDetected": ["Accueil", "Les Eco-Gestes du Numérique", "Sources documentaires"],
+  "ignoredSheets": ["App Metadata"],
+  "accueil": {
+    "titre": "Comment réduire l'impact carbone\nlors de mes usages du numérique ?",
+    "image": "https://drive.google.com/file/d/11mAmUtxGf8i2ybN3kKEVAI12m2vZKNyy/view?usp=sharing",
+    "texte1": "Quelques conseils pratiques",
+    "texte2": "Classe de 4ème2\nCollège Balma\nAnnée 2024/2025",
+    "texte3": "Application réalisée en cours de technologie\npar les élèves de la classe de 4ème2\nCollège Balma — Année 2024/2025"
+  },
+  "themes": [
+    {
+      "id": 0,
+      "slug": "l-utilisation-des-appareils-numeriques",
+      "titre": "L'utilisation des appareils numériques",
+      "image": "https://res.cloudinary.com/glide/image/fetch/f_auto,w_450,h_300,c_lfill/https%3A%2F%2Fwww.cerdd.org%2Fvar%2Fwww%2Fstorage%2Fimages%2Fmediatheque%2Fcerdd%2Fimages%2Factualites%2Fanalyse-cycle-de-vie-numerique%2F93655-1-fre-FR%2FAnalyse-cycle-de-vie-numerique.png",
+      "statistiques": "Vos anciens appareils peuvent contenir des composants dangereux pour la santé et l’environnement, mais également des matériaux précieux pouvant être réutilisés ; la collecte et le traitement des déchets d’équipements électriques et électroniques (DEEE) sont donc obligatoires.\n47% des émissions de gaz à effet de serre générées par le numérique.",
+      "highlightStat": "47% des émissions de gaz à effet de serre",
+      "impact": "Ce n'est pas parce que c'est immatériel que ça n'a pas d'impact dans la vraie vie. Toutes les étapes du cycle de vie du numérique ont un impact sur l’environnement et la société : l’extraction des ressources nécessaires à la fabrication de nos équipements (dans des pays souvent peu respectueux des droits humains), leur transformation industrielle, leur transport, les usages que nous en avons et enfin leur fin de vie. Si on veut apporter des solutions précises, il faut prendre en compte ces 5 étapes du cycle de vie.",
+      "gestes": [
+        "Eviter de multiplier les appareils\nIl est préférable d’avoir un appareil multifonction qui permet à la fois d’imprimer, photocopier et scanner plutôt que trois appareils indépendants consommant trois fois plus.",
+        "Allonger la durée de vie de ses appareils électroniques est le geste le plus important pour diminuer son impact : utiliser un ordinateur durant 4 ans au lieu de 2 améliore de 50 % son bilan environnemental. Pour cela, il est primordial de bien choisir son matériel.",
+        "Il existe plus de 1 200 points de collectes en France de déchets d’équipements électriques et électroniques, et une cinquantaine dans Paris intra-muros. Il est possible de déposer ses DEEE dans de nombreux magasins, ainsi que dans des ressourceries."
+      ],
+      "auteurs": ["Jean", "Mohammed", "Maelann"]
+    },
+    {
+      "id": 1,
+      "slug": "les-mails",
+      "titre": "Les mails",
+      "image": "",
+      "statistiques": "Parmi les émissions de gaz à effet de serre générées par le numérique, 25% sont dues aux Data Centers, 28% aux infrastructures, et 47% aux équipements des consommateurs.",
+      "highlightStat": "25% sont dues aux Data Centers",
+      "impact": "Le stockage des courriels use aussi de l’énergie. Conserver 30 mails inutiles durant 1 an consommerait 222Wh, soit l’équivalent d’une ampoule laissée allumée toute la journée ! Il est donc temps de s’occuper de ses 572 courriels en attente, de supprimer ses spams plus régulièrement et de se désabonner des newsletters qui ne nous intéressent pas. S’il est important de nettoyer régulièrement sa boîte mail, il faut savoir que l’envoi d’un mail a un impact plus important que son stockage.",
+      "gestes": [
+        "Classez vos mails dès leur arrivée et éliminer d’entrée les spams. Il est très utile d’installer un logiciel anti-spams.",
+        "Remplacez les pièces jointes par un lien hypertexte ou URL. Pour les documents très lourds, pensez aux dossiers de partage de votre entreprise.",
+        "Évitez l’usage systématique de la fonction « répondre à tous » si vous répondez à un envoi collectif."
+      ],
+      "auteurs": ["Louise", "Sirine", "Eva"]
+    },
+    {
+      "id": 2,
+      "slug": "les-recherches-sur-le-web",
+      "titre": "Les recherches sur le WEB",
+      "image": "https://www.tice-education.fr/images/stories/img/search-criteres-recherche.jpg",
+      "statistiques": "Chacun des 29 millions d’internautes français effectue en moyenne 949 recherches internet par an.",
+      "highlightStat": "949 recherches internet par an",
+      "impact": "Cela correspond à l’émission d’environ 287 600 tonnes équivalent CO2, c’est-à-dire plus de 1,5 million de km parcourus en voiture.",
+      "gestes": [
+        "Pour diminuer le nombre de pages consultées, utilisez des mots-clés précis et saisissez, quand c'est possible, directement l'adresse du site dans la barre de navigation.",
+        "Enregistrer les sites que vous consultez souvent comme favoris dans le navigateur internet. Cela permet de diviser par 4 les émissions de gaz à effet de serre."
+      ],
+      "auteurs": ["Sarah", "Asma"]
+    },
+    {
+      "id": 3,
+      "slug": "la-publication-en-ligne",
+      "titre": "La publication en ligne",
+      "image": "",
+      "statistiques": "",
+      "highlightStat": "",
+      "impact": "",
+      "gestes": [],
+      "auteurs": ["Allyah", "Olivia", "Nihad"]
+    },
+    {
+      "id": 4,
+      "slug": "le-streaming-video",
+      "titre": "Le streaming vidéo",
+      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSmXXsM7daziZ4SZpTpEwaiV9_icVxZaULiIA&s",
+      "statistiques": "Attention aux vidéos en ligne : elles représentent actuellement 82% du trafic Internet.\nEn moyenne, une minute de visioconférence en audio consomme 92% moins (ou 14 fois moins) de données échangées qu’avec les caméras activées et 38% de moins qu’en partageant un écran.",
+      "highlightStat": "82% du trafic Internet",
+      "impact": "Modérer le streaming vidéo. Les vidéos en ligne représentent 60 % du flux mondial de données et sont responsables de près de 1 % des émissions mondiales de CO2 !",
+      "gestes": [
+        "Désactiver par exemple la lecture automatique dans les paramètres de l’application",
+        "Privilégier la musique téléchargée ou le streaming audio plutôt que les clips musicaux",
+        "Regarder des vidéos en moins bonne résolution (en basse définition plutôt qu'en haute définition)"
+      ],
+      "auteurs": ["Enzo", "Timeo", "Enzo", "Nathanael"]
+    },
+    {
+      "id": 5,
+      "slug": "le-teletravail",
+      "titre": "Le télétravail",
+      "image": "https://www.wimi-teamwork.com/static/medias/teletravail-1.png",
+      "statistiques": "6,1 millions de personnes dans le monde sont salariées et pratiquent le télétravail : 47% de femmes et 53% d'hommes.",
+      "highlightStat": "6,1 millions de personnes",
+      "impact": "",
+      "gestes": [],
+      "auteurs": ["Nael", "Tess"]
+    },
+    {
+      "id": 6,
+      "slug": "jeu-video",
+      "titre": "Jeu vidéo",
+      "image": "",
+      "statistiques": "En France, c'est un marché qui valait 4,9 milliards d'euros en 2018. Mais le succès de cette industrie implique la fabrication de milliards de consoles.",
+      "highlightStat": "4,9 milliards d'euros en 2018",
+      "impact": "Une console de jeux émet environ 21 kg de CO2.\nLa consommation électrique des PC gaming à l'échelle mondiale : 75 milliards de kilowatts-heures chaque année. C'est l'équivalent de la production de 25 centrales électriques, ou 10 réacteurs nucléaires.\n\nUn seul PC gaming consomme environ 1400 kWh d'électricité par an, six fois plus qu'un ordinateur standard et dix fois plus qu'une console de jeux. En termes de coût carbone, l'industrie du jeu vidéo américaine représente 12 millions de tonnes de CO2 par an, l'équivalent de 2,3 millions de voitures.",
+      "gestes": [
+        "Il faut jouer à des jeux hors ligne pour moins polluer avec les serveurs du jeu.",
+        "Les jeux dématérialisés produisent plus de CO2 quand ils sont téléchargés, c'est donc à éviter !",
+        "Au lieu de tout le temps sortir de nouveaux jeux, des mises à jour et des DLCs pourraient être plus communs, pour prolonger la durée de vie d'un jeu et moins polluer."
+      ],
+      "auteurs": ["Raphael", "Thimoté", "Shawn"]
+    }
+  ],
+  "sources": [
+    {
+      "titre": "ADEME",
+      "illustration": "https://storage.googleapis.com/glide-prod.appspot.com/uploads-v2/zOdAMFfWzFdJkYMJABeJ/pub/LGwh6qtcUWerQnfMZsZI.jpg",
+      "texte": "Agence de la transition écologique",
+      "lien": "https://www.ademe.fr/"
+    },
+    {
+      "titre": "Convertisseur",
+      "illustration": "https://jean-rostand.ecollege.haute-garonne.fr/lectureFichiergw.do?ID_FICHIER=59153",
+      "texte": "Convertisseur - Impact CO2",
+      "lien": "https://impactco2.fr/comparateur"
+    },
+    {
+      "titre": "Ressources utilisées",
+      "illustration": "https://jean-rostand.ecollege.haute-garonne.fr/lectureFichiergw.do?ID_FICHIER=44725",
+      "texte": "Page ENT des ressources utilisées",
+      "lien": "https://jean-rostand.ecollege.haute-garonne.fr/espaces-pedagogiques/technologie/4eme/s15-03-comment-sensibiliser-aux-eco-gestes-numeriques-avec-une-application--24605.htm"
+    }
+  ]
+}

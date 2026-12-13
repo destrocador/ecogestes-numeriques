@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#065f46" />
+  <title>Éco-Gestes Numériques</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="student-body">
+  <div class="app-shell" id="app-shell">
+    <!-- Bandeau aperçu local (affiché uniquement si lancé depuis prof.html) -->
+    <div id="preview-strip" class="preview-strip" style="display: none;">
+      <span id="preview-strip-label">Mode aperçu local (.ods non publié)</span>
+      <a href="prof.html">Retour prof</a>
+    </div>
+
+    <!-- Bandeau contextuel du thème actif -->
+    <header id="theme-banner" class="theme-banner hidden" aria-live="polite"></header>
+
+    <!-- Zone principale des écrans -->
+    <main id="app-main" class="app-main" tabindex="-1">
+      <div class="empty-card">
+        <h3>Chargement de la synthèse…</h3>
+        <p>Lecture du tableur de la classe en cours.</p>
+      </div>
+    </main>
+
+    <!-- Barre de navigation en bas (2 onglets sur Accueil, 4 onglets une fois dans un thème) -->
+    <nav id="bottom-nav" class="bottom-nav cols-2" aria-label="Navigation principale"></nav>
+  </div>
+
+  <script src="js/ods-parser.js"></script>
+  <script src="js/data-model.js"></script>
+  <script src="js/media.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

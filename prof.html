@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Espace Enseignant — Éco-Gestes Numériques</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="prof-body">
+  <div class="prof-container">
+
+    <!-- En-tête -->
+    <header class="prof-header">
+      <div>
+        <h1>Espace Enseignant — Éco-Gestes Numériques</h1>
+        <p>Teste le tableur .ods d’une classe (Nuage), vérifie les images et génère le lien + QR code pour GitHub Pages.</p>
+      </div>
+      <a href="index.html" class="prof-header-link">Ouvrir la vue Élève →</a>
+    </header>
+
+    <div class="prof-grid">
+
+      <!-- Colonne gauche : Import .ods & Audit qualité -->
+      <section class="prof-card">
+        <div>
+          <h2>1. Contrôler un tableur .ods avant publication</h2>
+          <p class="prof-sub">Fonctionne même hors ligne : glisse le fichier .ods téléchargé depuis Nuage pour vérifier les 3 onglets et tester les liens d’images en direct.</p>
+        </div>
+
+        <label class="dropzone" id="dropzone" for="ods-input">
+          <input type="file" id="ods-input" accept=".ods" hidden />
+          <div class="dropzone-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <div class="dropzone-title" id="dropzone-title">Cliquer ou déposer un fichier .ods ici</div>
+          <div class="dropzone-hint" id="dropzone-hint">Exemple : 4eme2-EcoGestes Numériques.ods (format LibreOffice / Nuage)</div>
+        </label>
+
+        <div id="audit-zone" style="display: none; flex-direction: column; gap: 14px;">
+          <div id="audit-summary" class="highlight-box"></div>
+
+          <div class="action-row">
+            <button type="button" class="btn-solid-sm" id="btn-preview-student">Aperçu mobile Élève ↗</button>
+            <button type="button" class="btn-secondary" id="btn-recheck-images">Revérifier les images</button>
+          </div>
+
+          <div class="audit-wrap">
+            <table class="audit-table">
+              <thead>
+                <tr>
+                  <th>Thème</th>
+                  <th>Image</th>
+                  <th>Chiffres / Impact</th>
+                  <th>Gestes</th>
+                  <th>Auteurs</th>
+                </tr>
+              </thead>
+              <tbody id="audit-tbody"></tbody>
+            </table>
+          </div>
+
+          <div id="audit-extra" class="card-meta"></div>
+        </div>
+      </section>
+
+      <!-- Colonne droite : Lien & QR Code GitHub Pages -->
+      <section class="prof-card">
+        <div>
+          <h2>2. Lien &amp; QR Code de la classe</h2>
+          <p class="prof-sub">Chaque fichier déposé dans <code>classes/</code> sur ton dépôt GitHub Pages obtient automatiquement son lien lecture seule et son QR code.</p>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="base-url-input">Adresse de ton site GitHub Pages</label>
+          <input type="url" id="base-url-input" class="field-input" placeholder="https://ton-pseudo.github.io/ecogestes-numeriques/" />
+        </div>
+
+        <div class="field-group" id="known-classes-group" style="display: none;">
+          <label class="field-label" for="known-classes-select">Classes déjà configurées (classes.json)</label>
+          <select id="known-classes-select" class="field-input"></select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="class-id-input">Identifiant de la classe (nom du fichier .ods sans extension)</label>
+          <input type="text" id="class-id-input" class="field-input" value="4eme2" placeholder="Ex. 4eme2" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="qr-title-input">Titre affiché sous le QR code</label>
+          <input type="text" id="qr-title-input" class="field-input" value="Éco-Gestes Numériques — 4ème2" />
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Lien lecture seule pour les élèves</span>
+          <div id="generated-url" class="url-box"></div>
+        </div>
+
+        <!-- Zone QR Code -->
+        <div class="qr-stage">
+          <div id="qr-svg-box" class="qr-svg-box"></div>
+          <div id="qr-caption" class="qr-caption">Éco-Gestes Numériques — 4ème2</div>
+          <div class="btn-group-wrap">
+            <button type="button" class="btn-solid-sm" id="btn-copy-link">Copier le lien</button>
+            <button type="button" class="btn-solid-sm" id="btn-project-qr">Projeter au tableau</button>
+            <button type="button" class="btn-secondary" id="btn-download-png">Télécharger PNG</button>
+            <button type="button" class="btn-secondary" id="btn-download-svg">Télécharger SVG</button>
+          </div>
+        </div>
+
+        <details>
+          <summary style="cursor: pointer; font-size: 13px; font-weight: 700; color: var(--primary-dark);">
+            Aide : publier cette classe sur GitHub Pages
+          </summary>
+          <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: var(--text-muted);">
+            <div>1. Renomme ton tableur en <strong id="help-filename">classes/4eme2.ods</strong> et dépose-le dans le dossier <code>classes/</code> de ton dépôt GitHub.</div>
+            <div>2. <em>(Optionnel)</em> Pour afficher aussi cette classe dans le sélecteur d’accueil, ajoute ce bloc dans <code>classes/classes.json</code> :</div>
+            <pre class="snippet-pre" id="help-json-snippet"></pre>
+          </div>
+        </details>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Modale Projection Plein Écran du QR Code -->
+  <div id="qr-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-qr-title">
+    <div class="modal-qr-card">
+      <h2 id="modal-qr-title" class="modal-qr-title"></h2>
+      <div id="modal-qr-svg" class="modal-qr-svg"></div>
+      <p id="modal-qr-url" class="modal-qr-url"></p>
+      <button type="button" class="btn-secondary" id="btn-close-modal">Fermer (Échap)</button>
+    </div>
+  </div>
+
+  <canvas id="qr-export-canvas" style="display: none;"></canvas>
+
+  <script src="js/ods-parser.js"></script>
+  <script src="js/data-model.js"></script>
+  <script src="js/media.js"></script>
+  <script src="js/qrcode.js"></script>
+  <script src="js/prof.js"></script>
+</body>
+</html>
