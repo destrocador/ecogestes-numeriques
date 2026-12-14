@@ -127,6 +127,33 @@
   function createProfAccessFooter() {
     const wrap = document.createElement('div');
     wrap.className = 'prof-access-footer';
+
+    // Sélecteur discret des 3 palettes de couleurs
+    if (EcoApp.theme) {
+      const dots = document.createElement('div');
+      dots.className = 'palette-dots';
+      dots.setAttribute('role', 'group');
+      dots.setAttribute('aria-label', 'Changer le thème de couleurs');
+
+      const current = EcoApp.theme.getCurrent();
+      Object.keys(EcoApp.theme.PALETTES).forEach(function (key) {
+        const pal = EcoApp.theme.PALETTES[key];
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'palette-dot-btn' + (key === current ? ' active' : '');
+        dot.style.background = pal.swatch;
+        dot.title = 'Thème : ' + pal.label;
+        dot.setAttribute('aria-label', 'Thème ' + pal.label);
+        dot.setAttribute('data-palette-option', key);
+        dot.setAttribute('aria-pressed', key === current ? 'true' : 'false');
+        dot.addEventListener('click', function () {
+          EcoApp.theme.apply(key, true);
+        });
+        dots.appendChild(dot);
+      });
+      wrap.appendChild(dots);
+    }
+
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'btn-prof-discrete';
@@ -648,6 +675,10 @@
     document.getElementById('btn-exit-prof').addEventListener('click', closeProfMode);
 
     const startInProf = params.get('mode') === 'prof';
+    const urlPalette = params.get('palette');
+    if (EcoApp.theme) {
+      EcoApp.theme.apply(urlPalette || EcoApp.theme.getSaved() || 'emerald', false);
+    }
     if (startInProf) {
       openProfMode();
     }
@@ -679,6 +710,9 @@
 
     state.classId = classParam;
     const entry = classes.find(function (c) { return c.id === classParam; });
+    if (!urlPalette && entry && entry.palette && EcoApp.theme) {
+      EcoApp.theme.apply(entry.palette, false);
+    }
     const fileName = entry && entry.file ? entry.file : classParam + '.ods';
     const odsUrl = 'classes/' + encodeURIComponent(fileName);
 

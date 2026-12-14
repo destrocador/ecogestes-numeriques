@@ -166,4 +166,83 @@
     attachSmartImage: attachSmartImage,
     probeImageUrl: probeImageUrl
   };
+
+  // Gestion centralisée des 3 thèmes visuels (Émeraude & Sauge, Océan Sobre, Forêt & Terracotta)
+  const LS_PALETTE_KEY = 'ecogestes_palette_choice';
+  const PALETTES = {
+    emerald: {
+      key: 'emerald',
+      label: 'Émeraude & Sauge',
+      swatch: '#059669',
+      themeColor: '#065f46',
+      qrDark: '#0f291e'
+    },
+    ocean: {
+      key: 'ocean',
+      label: 'Océan Sobre',
+      swatch: '#0d9488',
+      themeColor: '#0f4c5c',
+      qrDark: '#0f222d'
+    },
+    earth: {
+      key: 'earth',
+      label: 'Forêt & Terracotta',
+      swatch: '#b45309',
+      themeColor: '#365314',
+      qrDark: '#292018'
+    }
+  };
+
+  let currentPaletteKey = 'emerald';
+
+  function normalizePaletteKey(key) {
+    const clean = String(key || '').trim().toLowerCase();
+    return PALETTES[clean] ? clean : 'emerald';
+  }
+
+  function applyPalette(key, persistLocal) {
+    const validKey = normalizePaletteKey(key);
+    currentPaletteKey = validKey;
+    document.documentElement.setAttribute('data-palette', validKey);
+
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', PALETTES[validKey].themeColor);
+    }
+
+    if (persistLocal) {
+      try {
+        localStorage.setItem(LS_PALETTE_KEY, validKey);
+      } catch (_) {
+        // Silencieux si localStorage indisponible
+      }
+    }
+
+    // Synchronise tous les boutons de thème présents dans la page
+    document.querySelectorAll('[data-palette-option]').forEach(function (el) {
+      const isMatch = el.getAttribute('data-palette-option') === validKey;
+      el.classList.toggle('active', isMatch);
+      el.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+    });
+
+    return validKey;
+  }
+
+  function getSavedPalette() {
+    try {
+      const saved = localStorage.getItem(LS_PALETTE_KEY);
+      return saved && PALETTES[saved] ? saved : '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  EcoApp.theme = {
+    PALETTES: PALETTES,
+    normalizeKey: normalizePaletteKey,
+    apply: applyPalette,
+    getCurrent: function () { return currentPaletteKey; },
+    getConfig: function () { return PALETTES[currentPaletteKey]; },
+    getSaved: getSavedPalette
+  };
 })(window);

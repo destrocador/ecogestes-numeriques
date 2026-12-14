@@ -239,7 +239,8 @@
 
       if (!Array.isArray(list)) list = [];
       const existingIdx = list.findIndex(function (c) { return c.id === classId; });
-      const newEntry = { id: classId, label: classLabel, file: classFile };
+      const activePalette = EcoApp.theme ? EcoApp.theme.getCurrent() : 'emerald';
+      const newEntry = { id: classId, label: classLabel, file: classFile, palette: activePalette };
       if (existingIdx >= 0) {
         list[existingIdx] = newEntry;
       } else {
@@ -290,7 +291,11 @@
     if (!base.endsWith('/')) base += '/';
 
     const classId = sanitizeClassId(document.getElementById('class-id-input').value);
-    return base + '?classe=' + encodeURIComponent(classId);
+    const activePalette = EcoApp.theme ? EcoApp.theme.getCurrent() : 'emerald';
+    const palSuffix = activePalette && activePalette !== 'emerald'
+      ? '&palette=' + encodeURIComponent(activePalette)
+      : '';
+    return base + '?classe=' + encodeURIComponent(classId) + palSuffix;
   }
 
   function updateQrSection() {
@@ -300,6 +305,8 @@
     }
 
     const classId = sanitizeClassId(document.getElementById('class-id-input').value);
+    const activePalette = EcoApp.theme ? EcoApp.theme.getCurrent() : 'emerald';
+    const palCfg = EcoApp.theme ? EcoApp.theme.getConfig() : { qrDark: '#0f291e', themeColor: '#065f46' };
     const title = document.getElementById('qr-title-input').value.trim() ||
       ('Éco-Gestes Numériques — ' + prettifyClassLabel(classId));
     const url = buildStudentUrl();
@@ -308,14 +315,14 @@
     document.getElementById('qr-caption').textContent = title;
     document.getElementById('help-filename').textContent = 'classes/' + classId + '.ods';
     document.getElementById('help-json-snippet').textContent = JSON.stringify(
-      { id: classId, label: prettifyClassLabel(classId) + ' — Éco-Gestes Numériques', file: classId + '.ods' },
+      { id: classId, label: prettifyClassLabel(classId) + ' — Éco-Gestes Numériques', file: classId + '.ods', palette: activePalette },
       null,
       2
     );
 
     const svgBox = document.getElementById('qr-svg-box');
     try {
-      svgBox.innerHTML = EcoApp.qrcode.renderSvg(url, { margin: 4 });
+      svgBox.innerHTML = EcoApp.qrcode.renderSvg(url, { margin: 4, dark: palCfg.qrDark });
     } catch (err) {
       svgBox.innerHTML = '<div class="badge-err">' + escapeHtml(err.message) + '</div>';
     }
@@ -491,7 +498,21 @@
       if (!chosen) return;
       document.getElementById('class-id-input').value = chosen.id;
       document.getElementById('qr-title-input').value = chosen.label || ('Éco-Gestes Numériques — ' + prettifyClassLabel(chosen.id));
+      if (chosen.palette && EcoApp.theme) {
+        EcoApp.theme.apply(chosen.palette, false);
+      }
       updateQrSection();
+    });
+
+    // Sélecteur des 3 thèmes de couleurs (Mode Prof)
+    document.querySelectorAll('#prof-palette-picker [data-palette-option]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const key = btn.getAttribute('data-palette-option');
+        if (EcoApp.theme) {
+          EcoApp.theme.apply(key, true);
+        }
+        updateQrSection();
+      });
     });
 
     // Drag & drop + input fichier .ods
@@ -580,9 +601,10 @@
     document.getElementById('btn-project-qr').addEventListener('click', function () {
       const url = buildStudentUrl();
       const title = document.getElementById('qr-title-input').value.trim();
+      const palCfg = EcoApp.theme ? EcoApp.theme.getConfig() : { qrDark: '#0f291e' };
       document.getElementById('modal-qr-title').textContent = title;
       document.getElementById('modal-qr-url').textContent = url;
-      document.getElementById('modal-qr-svg').innerHTML = EcoApp.qrcode.renderSvg(url, { margin: 4 });
+      document.getElementById('modal-qr-svg').innerHTML = EcoApp.qrcode.renderSvg(url, { margin: 4, dark: palCfg.qrDark });
       modal.classList.remove('hidden');
     });
 
@@ -602,11 +624,14 @@
       const url = buildStudentUrl();
       const classId = sanitizeClassId(document.getElementById('class-id-input').value);
       const title = document.getElementById('qr-title-input').value.trim();
+      const palCfg = EcoApp.theme ? EcoApp.theme.getConfig() : { qrDark: '#0f291e', themeColor: '#065f46' };
       const canvas = document.getElementById('qr-export-canvas');
       EcoApp.qrcode.renderToCanvas(canvas, url, {
         size: 720,
         title: title,
-        subtitle: 'Scannez pour consulter la synthèse'
+        subtitle: 'Scannez pour consulter la synthèse',
+        dark: palCfg.qrDark,
+        titleColor: palCfg.themeColor
       });
       canvas.toBlob(function (blob) {
         if (blob) downloadBlob(blob, 'QR-' + classId + '.png');
@@ -617,7 +642,8 @@
     document.getElementById('btn-download-svg').addEventListener('click', function () {
       const url = buildStudentUrl();
       const classId = sanitizeClassId(document.getElementById('class-id-input').value);
-      const svg = EcoApp.qrcode.renderSvg(url, { margin: 4 });
+      const palCfg = EcoApp.theme ? EcoApp.theme.getConfig() : { qrDark: '#0f291e' };
+      const svg = EcoApp.qrcode.renderSvg(url, { margin: 4, dark: palCfg.qrDark });
       downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), 'QR-' + classId + '.svg');
     });
   }

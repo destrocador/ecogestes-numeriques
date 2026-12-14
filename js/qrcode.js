@@ -439,7 +439,7 @@
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     const scale = size / dim;
-    ctx.fillStyle = '#0f291e';
+    ctx.fillStyle = opts.dark || '#0f291e';
     for (let r = 0; r < mat.size; r++) {
       for (let c = 0; c < mat.size; c++) {
         if (mat.modules[r][c]) {
@@ -454,7 +454,7 @@
     }
 
     if (title) {
-      ctx.fillStyle = '#065f46';
+      ctx.fillStyle = opts.titleColor || '#065f46';
       ctx.font = 'bold 26px system-ui, -apple-system, Segoe UI, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(title, size / 2, size + 36, size - 48);
