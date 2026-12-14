@@ -70,15 +70,43 @@
 
   function loadGitHubConfig() {
     try {
-      const raw = localStorage.getItem(LS_GH_CFG_KEY);
-      return raw ? JSON.parse(raw) : {};
+      const fromSession = sessionStorage.getItem(LS_GH_CFG_KEY);
+      if (fromSession) {
+        const parsed = JSON.parse(fromSession);
+        parsed.remember = false;
+        return parsed;
+      }
+      const fromLocal = localStorage.getItem(LS_GH_CFG_KEY);
+      if (fromLocal) {
+        const parsed = JSON.parse(fromLocal);
+        parsed.remember = true;
+        return parsed;
+      }
+      return {};
     } catch (_) {
       return {};
     }
   }
 
-  function saveGitHubConfig(cfg) {
-    localStorage.setItem(LS_GH_CFG_KEY, JSON.stringify(cfg));
+  function saveGitHubConfig(cfg, rememberOnDevice) {
+    const payload = JSON.stringify({
+      owner: cfg.owner,
+      repo: cfg.repo,
+      branch: cfg.branch || 'main',
+      token: cfg.token
+    });
+    if (rememberOnDevice) {
+      sessionStorage.removeItem(LS_GH_CFG_KEY);
+      localStorage.setItem(LS_GH_CFG_KEY, payload);
+    } else {
+      localStorage.removeItem(LS_GH_CFG_KEY);
+      sessionStorage.setItem(LS_GH_CFG_KEY, payload);
+    }
+  }
+
+  function clearGitHubConfig() {
+    sessionStorage.removeItem(LS_GH_CFG_KEY);
+    localStorage.removeItem(LS_GH_CFG_KEY);
   }
 
   function syncGitHubInputsFromConfig() {
@@ -89,11 +117,13 @@
     const repoEl = document.getElementById('gh-repo-input');
     const branchEl = document.getElementById('gh-branch-input');
     const tokenEl = document.getElementById('gh-token-input');
+    const rememberEl = document.getElementById('gh-remember-checkbox');
 
     ownerEl.value = cfg.owner || (detected ? detected.owner : '');
     repoEl.value = cfg.repo || (detected ? detected.repo : '');
     branchEl.value = cfg.branch || 'main';
     tokenEl.value = cfg.token || '';
+    if (rememberEl) rememberEl.checked = Boolean(cfg.remember);
 
     updatePublishUiState();
   }
@@ -558,19 +588,28 @@
       const repo = document.getElementById('gh-repo-input').value.trim();
       const branch = document.getElementById('gh-branch-input').value.trim() || 'main';
       const token = document.getElementById('gh-token-input').value.trim();
+      const remember = Boolean(document.getElementById('gh-remember-checkbox') && document.getElementById('gh-remember-checkbox').checked);
       if (!owner || !repo || !token) {
         showPublishStatus('Merci de remplir Pseudo GitHub, Nom du dépôt et Jeton personnel.', 'error');
         return;
       }
-      saveGitHubConfig({ owner: owner, repo: repo, branch: branch, token: token });
+      saveGitHubConfig({ owner: owner, repo: repo, branch: branch, token: token }, remember);
       updatePublishUiState();
       document.getElementById('gh-config-details').open = false;
-      showPublishStatus('✓ Connexion GitHub enregistrée sur ce navigateur.', 'info');
+      showPublishStatus(
+        remember
+          ? '✓ Connexion GitHub mémorisée sur cet ordinateur personnel.'
+          : '✓ Connexion GitHub active pour cette session uniquement (effacée à la fermeture du navigateur).',
+        'info'
+      );
     });
 
     document.getElementById('btn-clear-gh').addEventListener('click', function () {
-      localStorage.removeItem(LS_GH_CFG_KEY);
+      clearGitHubConfig();
       document.getElementById('gh-token-input').value = '';
+      if (document.getElementById('gh-remember-checkbox')) {
+        document.getElementById('gh-remember-checkbox').checked = false;
+      }
       updatePublishUiState();
       showPublishStatus('Jeton GitHub effacé de ce navigateur.', 'info');
     });

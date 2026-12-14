@@ -150,19 +150,6 @@
     return dots;
   }
 
-  function createProfAccessFooter() {
-    const wrap = document.createElement('div');
-    wrap.className = 'prof-access-footer';
-
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'btn-prof-discrete';
-    btn.innerHTML = '<span>⚙</span><span>Accès enseignant</span>';
-    btn.addEventListener('click', openProfMode);
-    wrap.appendChild(btn);
-    return wrap;
-  }
-
   function renderThemeBanner() {
     const banner = document.getElementById('theme-banner');
     const theme = getActiveTheme();
@@ -311,14 +298,13 @@
       panel.appendChild(list);
     }
 
-    // 4. Crédit classe (Texte 2) + accès discret Mode Prof
+    // 4. Crédit classe (Texte 2) — aucun accès Mode Prof visible côté élève
     if (acc.texte2) {
       const foot = document.createElement('p');
       foot.className = 'footer-credit';
       foot.textContent = acc.texte2;
       panel.appendChild(foot);
     }
-    panel.appendChild(createProfAccessFooter());
 
     container.appendChild(panel);
   }
@@ -608,12 +594,11 @@
       list.appendChild(btn);
     });
 
-    panel.appendChild(createProfAccessFooter());
     main.innerHTML = '';
     main.appendChild(panel);
   }
 
-  function renderError(title, message) {
+  function renderError(title, message, allowLocalProfShortcut) {
     const main = document.getElementById('app-main');
     document.getElementById('theme-banner').classList.add('hidden');
     document.getElementById('bottom-nav').innerHTML = '';
@@ -623,8 +608,12 @@
     card.innerHTML =
       '<h3>' + escapeHtml(title) + '</h3>' +
       '<p>' + escapeHtml(message) + '</p>' +
-      '<button type="button" class="btn-solid-sm" id="btn-error-prof" style="margin-top:8px;">Ouvrir le Mode Prof</button>';
-    card.querySelector('#btn-error-prof').addEventListener('click', openProfMode);
+      (allowLocalProfShortcut
+        ? '<button type="button" class="btn-solid-sm" id="btn-error-prof" style="margin-top:8px;">Ouvrir le Mode Prof (local)</button>'
+        : '');
+    if (allowLocalProfShortcut) {
+      card.querySelector('#btn-error-prof').addEventListener('click', openProfMode);
+    }
 
     main.innerHTML = '';
     main.appendChild(card);
@@ -753,10 +742,11 @@
       }
 
       if (!startInProf) {
-        const hint = window.location.protocol === 'file:'
-          ? 'En ouverture locale depuis ton PC, clique sur « Ouvrir le Mode Prof » pour glisser-déposer ton fichier .ods et lancer l’aperçu mobile.'
-          : 'Aucune synthèse publiée pour « ' + classParam + ' ». Ouvre le Mode Prof pour charger et publier le fichier .ods de cette classe.';
-        renderError('Synthèse de classe introuvable', hint);
+        const isFileProto = window.location.protocol === 'file:';
+        const hint = isFileProto
+          ? 'En ouverture locale depuis ton PC, clique ci-dessous pour charger ton fichier .ods en Mode Prof.'
+          : 'Cette synthèse de classe n’est pas encore disponible. Vérifie le lien ou le QR code fourni par ton enseignant.';
+        renderError('Synthèse de classe introuvable', hint, isFileProto);
       }
     }
   }
