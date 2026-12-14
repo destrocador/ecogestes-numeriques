@@ -124,35 +124,35 @@
     render();
   }
 
+  function createPaletteDots() {
+    if (!EcoApp.theme) return null;
+    const dots = document.createElement('div');
+    dots.className = 'palette-dots';
+    dots.setAttribute('role', 'group');
+    dots.setAttribute('aria-label', 'Changer le thème de couleurs');
+
+    const current = EcoApp.theme.getCurrent();
+    Object.keys(EcoApp.theme.PALETTES).forEach(function (key) {
+      const pal = EcoApp.theme.PALETTES[key];
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'palette-dot-btn' + (key === current ? ' active' : '');
+      dot.style.background = pal.swatch;
+      dot.title = 'Thème : ' + pal.label;
+      dot.setAttribute('aria-label', 'Thème ' + pal.label);
+      dot.setAttribute('data-palette-option', key);
+      dot.setAttribute('aria-pressed', key === current ? 'true' : 'false');
+      dot.addEventListener('click', function () {
+        EcoApp.theme.apply(key, true);
+      });
+      dots.appendChild(dot);
+    });
+    return dots;
+  }
+
   function createProfAccessFooter() {
     const wrap = document.createElement('div');
     wrap.className = 'prof-access-footer';
-
-    // Sélecteur discret des 3 palettes de couleurs
-    if (EcoApp.theme) {
-      const dots = document.createElement('div');
-      dots.className = 'palette-dots';
-      dots.setAttribute('role', 'group');
-      dots.setAttribute('aria-label', 'Changer le thème de couleurs');
-
-      const current = EcoApp.theme.getCurrent();
-      Object.keys(EcoApp.theme.PALETTES).forEach(function (key) {
-        const pal = EcoApp.theme.PALETTES[key];
-        const dot = document.createElement('button');
-        dot.type = 'button';
-        dot.className = 'palette-dot-btn' + (key === current ? ' active' : '');
-        dot.style.background = pal.swatch;
-        dot.title = 'Thème : ' + pal.label;
-        dot.setAttribute('aria-label', 'Thème ' + pal.label);
-        dot.setAttribute('data-palette-option', key);
-        dot.setAttribute('aria-pressed', key === current ? 'true' : 'false');
-        dot.addEventListener('click', function () {
-          EcoApp.theme.apply(key, true);
-        });
-        dots.appendChild(dot);
-      });
-      wrap.appendChild(dots);
-    }
 
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -210,11 +210,18 @@
 
     hero.innerHTML =
       '<div class="hero-content">' +
-        '<span class="hero-pill">🌱 ' + escapeHtml(classPill) + '</span>' +
+        '<div class="hero-top-row" id="hero-top-row">' +
+          '<span class="hero-pill">🌱 ' + escapeHtml(classPill) + '</span>' +
+        '</div>' +
         '<h1 class="hero-title">' + escapeHtml(acc.titre).replace(/\n/g, '<br>') + '</h1>' +
         (acc.texte1 ? '<p class="hero-subtitle">' + escapeHtml(acc.texte1) + '</p>' : '') +
         '<div class="hero-media" id="hero-media-slot"></div>' +
       '</div>';
+
+    const heroDots = createPaletteDots();
+    if (heroDots) {
+      hero.querySelector('#hero-top-row').appendChild(heroDots);
+    }
 
     panel.appendChild(hero);
 
@@ -567,11 +574,18 @@
     panel.className = 'view-panel';
     panel.innerHTML =
       '<section class="hero-card"><div class="hero-content">' +
-        '<span class="hero-pill">🌱 Technologie • Collège</span>' +
+        '<div class="hero-top-row" id="picker-top-row">' +
+          '<span class="hero-pill">🌱 Technologie • Collège</span>' +
+        '</div>' +
         '<h1 class="hero-title">Éco-Gestes Numériques</h1>' +
         '<p class="hero-subtitle">Sélectionne ta classe pour consulter la synthèse.</p>' +
       '</div></section>' +
       '<div class="theme-list" id="class-picker-list"></div>';
+
+    const pickerDots = createPaletteDots();
+    if (pickerDots) {
+      panel.querySelector('#picker-top-row').appendChild(pickerDots);
+    }
 
     const list = panel.querySelector('#class-picker-list');
     classes.forEach(function (cls) {
