@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#065f46" />
   <title>Éco-Gestes Numériques</title>
-  <link rel="stylesheet" href="css/style.css?v=2" />
+  <link rel="stylesheet" href="css/style.css?v=3" />
 </head>
 <body class="student-body">
 
@@ -172,12 +172,16 @@
                 <label class="field-label" for="gh-token-input">Jeton personnel GitHub (Personal Access Token — <em>Contents: Read &amp; write</em>)</label>
                 <input type="password" id="gh-token-input" class="field-input" placeholder="github_pat_..." autocomplete="off" />
               </div>
+              <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-main); cursor: pointer;">
+                <input type="checkbox" id="gh-remember-checkbox" />
+                <span>Mémoriser le jeton sur cet ordinateur personnel (sinon effacé à la fermeture du navigateur)</span>
+              </label>
               <div class="btn-group-wrap" style="justify-content: flex-start;">
-                <button type="button" class="btn-solid-sm" id="btn-save-gh">Enregistrer sur ce navigateur</button>
+                <button type="button" class="btn-solid-sm" id="btn-save-gh">Connecter GitHub</button>
                 <button type="button" class="btn-secondary" id="btn-clear-gh">Effacer le jeton</button>
               </div>
               <p class="card-meta" style="font-size: 12px;">
-                Le jeton reste uniquement sur ton navigateur (jamais envoyé ailleurs que vers l’API officielle GitHub). Pense à cliquer sur « Effacer le jeton » si tu utilises un poste partagé au collège.
+                Sans jeton valide, personne ne peut rien modifier ni publier sur ton dépôt GitHub. Ne coche jamais la mémorisation sur un poste partagé au collège.
               </p>
             </div>
           </details>
@@ -226,11 +230,11 @@
 
   <canvas id="qr-export-canvas" style="display: none;"></canvas>
 
-  <script src="js/ods-parser.js?v=2"></script>
-  <script src="js/data-model.js?v=2"></script>
-  <script src="js/media.js?v=2"></script>
-  <script src="js/qrcode.js?v=2"></script>
-  <script src="js/app.js?v=2"></script>
-  <script src="js/prof.js?v=2"></script>
+  <script src="js/ods-parser.js?v=3"></script>
+  <script src="js/data-model.js?v=3"></script>
+  <script src="js/media.js?v=3"></script>
+  <script src="js/qrcode.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
+  <script src="js/prof.js?v=3"></script>
 </body>
 </html>
