@@ -1,9 +1,8 @@
 /**
- * Application Élève (lecture seule, mobile-first) — Éco-Gestes Numériques.
- * Parcours :
- *   1. Écran Accueil : présentation de la classe + choix d'un thème (aucune liste globale d'éco-gestes).
- *   2. Une fois un thème choisi : 4 écrans dédiés au thème dans la barre du bas :
- *      Accueil | Chiffres & Impact | Éco-Gestes (uniquement ceux du thème) | Sources.
+ * Application Élève (lecture seule, mobile-first) + bascule vers le Mode Prof intégré.
+ * Un seul fichier index.html gère les deux vues :
+ *   - Élève (par défaut) : Accueil + choix d'un thème -> 4 écrans dédiés au thème (Accueil | Chiffres & Impact | Éco-Gestes | Sources).
+ *   - Mode Prof : accessible via le bouton discret « Accès enseignant » en bas de l'accueil ou ?mode=prof.
  */
 (function (global) {
   'use strict';
@@ -17,7 +16,8 @@
     screen: 'home',       // 'home' | 'impact' | 'gestes' | 'sources'
     activeThemeId: null,  // null | theme.id
     isLocalPreview: false,
-    classesList: []
+    classesList: [],
+    mode: 'student'       // 'student' | 'prof'
   };
 
   function escapeHtml(str) {
@@ -39,19 +39,65 @@
     return new URLSearchParams(window.location.search);
   }
 
-  function updateUrlThemeParam(slug) {
+  function updateUrlParam(key, val) {
     if (window.location.protocol === 'file:') return;
     try {
       const url = new URL(window.location.href);
-      if (slug) {
-        url.searchParams.set('theme', slug);
+      if (val) {
+        url.searchParams.set(key, val);
       } else {
-        url.searchParams.delete('theme');
+        url.searchParams.delete(key);
       }
       window.history.replaceState(null, '', url.toString());
     } catch (_) {
       // Silencieux si replaceState n'est pas autorisé
     }
+  }
+
+  function openProfMode() {
+    state.mode = 'prof';
+    document.body.classList.remove('student-body');
+    document.body.classList.add('prof-body');
+    document.getElementById('student-root').classList.add('hidden');
+    document.getElementById('prof-root').classList.remove('hidden');
+    updateUrlParam('mode', 'prof');
+    document.title = 'Mode Prof — Éco-Gestes Numériques';
+    window.scrollTo(0, 0);
+    if (EcoApp.profApp && typeof EcoApp.profApp.onShow === 'function') {
+      EcoApp.profApp.onShow();
+    }
+  }
+
+  function closeProfMode() {
+    state.mode = 'student';
+    document.body.classList.remove('prof-body');
+    document.body.classList.add('student-body');
+    document.getElementById('prof-root').classList.add('hidden');
+    document.getElementById('student-root').classList.remove('hidden');
+    updateUrlParam('mode', '');
+    if (state.model) {
+      document.title = (state.model.accueil.titre || 'Éco-Gestes Numériques').split('\n')[0];
+      render();
+    } else if (state.classesList.length > 1 && !state.classId) {
+      renderClassPicker(state.classesList);
+    } else {
+      document.title = 'Éco-Gestes Numériques';
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function previewLocalModel(model) {
+    state.model = model;
+    state.isLocalPreview = true;
+    state.classId = model.sourceName || 'Aperçu';
+    state.screen = 'home';
+    state.activeThemeId = null;
+
+    const strip = document.getElementById('preview-strip');
+    strip.style.display = 'flex';
+    document.getElementById('preview-strip-label').textContent = 'Aperçu local : ' + state.classId;
+
+    closeProfMode();
   }
 
   function getActiveTheme() {
@@ -63,7 +109,7 @@
     state.activeThemeId = id;
     state.screen = targetScreen || 'impact';
     const theme = getActiveTheme();
-    updateUrlThemeParam(theme ? theme.slug : '');
+    updateUrlParam('theme', theme ? theme.slug : '');
     render();
   }
 
@@ -71,11 +117,23 @@
     if (screen === 'home') {
       state.screen = 'home';
       state.activeThemeId = null;
-      updateUrlThemeParam('');
+      updateUrlParam('theme', '');
     } else {
       state.screen = screen;
     }
     render();
+  }
+
+  function createProfAccessFooter() {
+    const wrap = document.createElement('div');
+    wrap.className = 'prof-access-footer';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn-prof-discrete';
+    btn.innerHTML = '<span>⚙</span><span>Accès enseignant</span>';
+    btn.addEventListener('click', openProfMode);
+    wrap.appendChild(btn);
+    return wrap;
   }
 
   function renderThemeBanner() {
@@ -120,7 +178,7 @@
     const hero = document.createElement('section');
     hero.className = 'hero-card';
     const classPill = state.classId
-      ? 'Technologie • ' + state.classId.replace(/eme/i, 'ème')
+      ? 'Technologie • ' + state.classId.replace(/\.ods$/i, '').replace(/(\d)eme/i, '$1ème')
       : 'Éco-Gestes Numériques';
 
     hero.innerHTML =
@@ -133,7 +191,6 @@
 
     panel.appendChild(hero);
 
-    // Visuel Accueil (image Nuage/web ou trio d'icônes sobres en secours)
     const mediaSlot = hero.querySelector('#hero-media-slot');
     function showHeroIcons() {
       mediaSlot.innerHTML =
@@ -172,7 +229,7 @@
     if (themes.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'empty-card';
-      empty.innerHTML = '<h3>Aucun thème détecté</h3><p>Vérifiez l’onglet « Les Eco-Gestes du Numérique » du tableur.</p>';
+      empty.innerHTML = '<h3>Aucun thème détecté</h3><p>Vérifie l’onglet « Les Eco-Gestes du Numérique » du tableur.</p>';
       panel.appendChild(empty);
     } else {
       const list = document.createElement('div');
@@ -220,13 +277,14 @@
       panel.appendChild(list);
     }
 
-    // 4. Crédit classe (Texte 2)
+    // 4. Crédit classe (Texte 2) + accès discret Mode Prof
     if (acc.texte2) {
       const foot = document.createElement('p');
       foot.className = 'footer-credit';
       foot.textContent = acc.texte2;
       panel.appendChild(foot);
     }
+    panel.appendChild(createProfAccessFooter());
 
     container.appendChild(panel);
   }
@@ -236,7 +294,6 @@
     panel.className = 'view-panel';
     const iconKey = media.detectThemeIconKey(theme.titre);
 
-    // 1. Visuel du thème (image Nuage ou carte vectorielle de secours)
     const mediaCard = document.createElement('div');
     mediaCard.className = 'media-card';
     function renderMediaFallback() {
@@ -259,7 +316,6 @@
     }
     panel.appendChild(mediaCard);
 
-    // 2. Repère clé (si détecté)
     if (theme.highlightStat) {
       const hl = document.createElement('div');
       hl.className = 'highlight-box';
@@ -272,7 +328,6 @@
       panel.appendChild(hl);
     }
 
-    // 3. Bloc Statistiques
     if (theme.statistiques) {
       const statsCard = document.createElement('section');
       statsCard.className = 'card';
@@ -287,7 +342,6 @@
       panel.appendChild(emptyStats);
     }
 
-    // 4. Bloc Impact écologique
     if (theme.impact) {
       const impactCard = document.createElement('section');
       impactCard.className = 'card card-accent';
@@ -302,7 +356,6 @@
       panel.appendChild(emptyImpact);
     }
 
-    // 5. Bouton vers les Éco-Gestes de CE thème
     const cta = document.createElement('button');
     cta.type = 'button';
     cta.className = 'btn-primary';
@@ -319,7 +372,6 @@
     const panel = document.createElement('div');
     panel.className = 'view-panel';
 
-    // En-tête récapitulatif du thème actif uniquement
     const intro = document.createElement('div');
     intro.className = 'highlight-box';
     intro.innerHTML =
@@ -352,7 +404,6 @@
       panel.appendChild(empty);
     }
 
-    // Boutons rapides
     const row = document.createElement('div');
     row.className = 'action-row';
     row.innerHTML =
@@ -485,17 +536,17 @@
     document.getElementById('theme-banner').classList.add('hidden');
     document.getElementById('bottom-nav').innerHTML = '';
 
-    main.innerHTML =
-      '<div class="view-panel">' +
-        '<section class="hero-card"><div class="hero-content">' +
-          '<span class="hero-pill">🌱 Technologie • Collège</span>' +
-          '<h1 class="hero-title">Éco-Gestes Numériques</h1>' +
-          '<p class="hero-subtitle">Sélectionne ta classe pour consulter la synthèse.</p>' +
-        '</div></section>' +
-        '<div class="theme-list" id="class-picker-list"></div>' +
-      '</div>';
+    const panel = document.createElement('div');
+    panel.className = 'view-panel';
+    panel.innerHTML =
+      '<section class="hero-card"><div class="hero-content">' +
+        '<span class="hero-pill">🌱 Technologie • Collège</span>' +
+        '<h1 class="hero-title">Éco-Gestes Numériques</h1>' +
+        '<p class="hero-subtitle">Sélectionne ta classe pour consulter la synthèse.</p>' +
+      '</div></section>' +
+      '<div class="theme-list" id="class-picker-list"></div>';
 
-    const list = main.querySelector('#class-picker-list');
+    const list = panel.querySelector('#class-picker-list');
     classes.forEach(function (cls) {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -510,26 +561,34 @@
       btn.addEventListener('click', function () {
         const url = new URL(window.location.href);
         url.searchParams.set('classe', cls.id);
+        url.searchParams.delete('mode');
         window.location.href = url.toString();
       });
       list.appendChild(btn);
     });
+
+    panel.appendChild(createProfAccessFooter());
+    main.innerHTML = '';
+    main.appendChild(panel);
   }
 
-  function renderError(title, message, showProfShortcut) {
+  function renderError(title, message) {
     const main = document.getElementById('app-main');
     document.getElementById('theme-banner').classList.add('hidden');
-    main.innerHTML =
-      '<div class="empty-card">' +
-        '<h3>' + escapeHtml(title) + '</h3>' +
-        '<p>' + escapeHtml(message) + '</p>' +
-        (showProfShortcut
-          ? '<a href="prof.html" class="btn-solid-sm" style="text-decoration:none; margin-top:8px;">Ouvrir l’Espace Enseignant (prof.html)</a>'
-          : '') +
-      '</div>';
+    document.getElementById('bottom-nav').innerHTML = '';
+
+    const card = document.createElement('div');
+    card.className = 'empty-card';
+    card.innerHTML =
+      '<h3>' + escapeHtml(title) + '</h3>' +
+      '<p>' + escapeHtml(message) + '</p>' +
+      '<button type="button" class="btn-solid-sm" id="btn-error-prof" style="margin-top:8px;">Ouvrir le Mode Prof</button>';
+    card.querySelector('#btn-error-prof').addEventListener('click', openProfMode);
+
+    main.innerHTML = '';
+    main.appendChild(card);
   }
 
-  // Balayage tactile (swipe gauche / droite) entre les écrans d'un thème
   function initTouchSwipe() {
     const main = document.getElementById('app-main');
     let startX = 0;
@@ -569,27 +628,31 @@
     return EcoApp.dataModel.buildDataModel(sheets, label);
   }
 
+  function applyInitialTheme(themeParam) {
+    if (!themeParam || !state.model) return;
+    const clean = EcoApp.dataModel.slugify(themeParam);
+    const match = state.model.themes.find(function (t, idx) {
+      return t.slug === clean || String(idx + 1) === themeParam;
+    });
+    if (match) {
+      state.activeThemeId = match.id;
+      state.screen = 'impact';
+    }
+  }
+
   async function bootstrap() {
     initTouchSwipe();
     const params = getQueryParams();
 
-    // 1. Mode aperçu local depuis prof.html
-    if (params.get('preview') === 'local') {
-      const saved = sessionStorage.getItem('ecogestes_local_preview');
-      if (saved) {
-        state.model = JSON.parse(saved);
-        state.isLocalPreview = true;
-        state.classId = state.model.sourceName || 'Aperçu';
-        const strip = document.getElementById('preview-strip');
-        strip.style.display = 'flex';
-        document.getElementById('preview-strip-label').textContent = 'Aperçu local : ' + state.classId;
-        applyInitialTheme(params.get('theme'));
-        render();
-        return;
-      }
+    document.getElementById('btn-back-to-prof').addEventListener('click', openProfMode);
+    document.getElementById('btn-exit-prof').addEventListener('click', closeProfMode);
+
+    const startInProf = params.get('mode') === 'prof';
+    if (startInProf) {
+      openProfMode();
     }
 
-    // 2. Lecture de classes/classes.json (si disponible)
+    // Lecture de classes/classes.json
     let classes = [];
     try {
       const resp = await fetch('classes/classes.json');
@@ -598,7 +661,7 @@
         state.classesList = classes;
       }
     } catch (_) {
-      // Silencieux en file:// ou si classes.json est absent
+      // Silencieux en ouverture locale file://
     }
 
     let classParam = (params.get('classe') || '').trim();
@@ -607,7 +670,7 @@
       if (classes.length === 1) {
         classParam = classes[0].id;
       } else if (classes.length > 1) {
-        renderClassPicker(classes);
+        if (!startInProf) renderClassPicker(classes);
         return;
       } else {
         classParam = '4eme2';
@@ -621,44 +684,40 @@
 
     try {
       state.model = await loadOdsFromUrl(odsUrl, fileName);
-      document.title = (state.model.accueil.titre || 'Éco-Gestes Numériques').split('\n')[0];
       applyInitialTheme(params.get('theme'));
-      render();
-    } catch (odsErr) {
-      // Secours démo 4eme2 si le fichier .ods n'est pas encore copié dans classes/
+      if (!startInProf) {
+        document.title = (state.model.accueil.titre || 'Éco-Gestes Numériques').split('\n')[0];
+        render();
+      }
+    } catch (_) {
       if (classParam === '4eme2') {
         try {
           const demoResp = await fetch('classes/demo-4eme2.json');
           if (demoResp.ok) {
             state.model = await demoResp.json();
             applyInitialTheme(params.get('theme'));
-            render();
+            if (!startInProf) render();
             return;
           }
-        } catch (_) {
-          // Passe au message d'erreur explicite
+        } catch (__) {
+          // Passe au message explicite
         }
       }
 
-      const isFileProto = window.location.protocol === 'file:';
-      const hint = isFileProto
-        ? 'En ouverture directe depuis un dossier local, utilise l’Espace Enseignant (prof.html) pour glisser-déposer ton fichier .ods et lancer l’aperçu mobile. Une fois publié sur GitHub Pages, ce lien chargera automatiquement classes/' + fileName + '.'
-        : 'Impossible de charger le tableur « classes/' + fileName + ' ». Vérifie que le fichier est bien présent dans le dossier classes/ de ton dépôt GitHub.';
-      renderError('Tableur de classe introuvable', hint, isFileProto);
+      if (!startInProf) {
+        const hint = window.location.protocol === 'file:'
+          ? 'En ouverture locale depuis ton PC, clique sur « Ouvrir le Mode Prof » pour glisser-déposer ton fichier .ods et lancer l’aperçu mobile.'
+          : 'Aucune synthèse publiée pour « ' + classParam + ' ». Ouvre le Mode Prof pour charger et publier le fichier .ods de cette classe.';
+        renderError('Synthèse de classe introuvable', hint);
+      }
     }
   }
 
-  function applyInitialTheme(themeParam) {
-    if (!themeParam || !state.model) return;
-    const clean = EcoApp.dataModel.slugify(themeParam);
-    const match = state.model.themes.find(function (t, idx) {
-      return t.slug === clean || String(idx + 1) === themeParam;
-    });
-    if (match) {
-      state.activeThemeId = match.id;
-      state.screen = 'impact';
-    }
-  }
+  EcoApp.studentApp = {
+    openProfMode: openProfMode,
+    closeProfMode: closeProfMode,
+    previewLocalModel: previewLocalModel
+  };
 
   document.addEventListener('DOMContentLoaded', bootstrap);
 })(window);

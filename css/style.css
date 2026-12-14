@@ -57,6 +57,16 @@ select {
   font-family: inherit;
 }
 
+button:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
 /* ==========================================================================
    Coque Mobile-First (App Élève)
    ========================================================================== */
@@ -106,10 +116,21 @@ body.student-body {
   border-bottom: 1px solid rgba(146, 64, 14, 0.15);
 }
 
-.preview-strip a {
+.preview-strip a,
+.preview-strip-btn {
   color: var(--warn-text);
-  text-decoration: underline;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(146, 64, 14, 0.28);
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 12px;
   font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.preview-strip-btn:hover {
+  background: #ffffff;
 }
 
 /* Bandeau fixe du thème actif */
@@ -1176,4 +1197,95 @@ body.prof-body {
   font-size: 12px;
   overflow-x: auto;
   margin: 0;
+}
+
+.prof-access-footer {
+  display: flex;
+  justify-content: center;
+  padding-top: 4px;
+}
+
+.btn-prof-discrete {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  opacity: 0.72;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+.btn-prof-discrete:hover {
+  opacity: 1;
+  background: var(--primary-badge-bg);
+  color: var(--primary-dark);
+}
+
+.prof-header-link {
+  cursor: pointer;
+}
+
+/* Bloc Publication GitHub en 1 clic */
+.publish-box {
+  background: var(--bg-shell);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.publish-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-main);
+}
+
+.publish-status {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 10px 12px;
+  border-radius: 10px;
+  line-height: 1.45;
+}
+
+.publish-status.info {
+  background: var(--primary-badge-bg);
+  color: var(--primary-dark);
+  border: 1px solid var(--primary-soft);
+}
+
+.publish-status.error {
+  background: var(--err-bg);
+  color: var(--err-text);
+}
+
+.details-summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+.gh-config-fields {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.field-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
 }
